@@ -46,6 +46,8 @@ npm run build
 
 Sites로 배포할 때 `.openai/hosting.json`의 D1 바인딩을 유지하고 호스팅 환경에 `SUBMISSION_HASH_SALT`를 설정합니다. 운영 도메인이 정해지면 `app/layout.tsx`의 `metadataBase`와 `.env`의 사이트 주소를 실제 도메인으로 변경합니다.
 
+Vercel 테스트 배포는 표준 Next.js 빌드를 사용합니다. Vercel 환경에 `SITES_BACKEND_URL`과 비밀값 `SITES_BYPASS_TOKEN`을 설정하면 폼 제출을 Sites의 D1 저장소로 안전하게 전달합니다. 우회 토큰은 브라우저 코드나 저장소에 넣지 않습니다.
+
 ## 수동 QA 체크리스트
 
 - [ ] 360px, 390px 모바일과 데스크톱에서 가로 스크롤·겹침 없음

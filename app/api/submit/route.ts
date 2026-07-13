@@ -21,6 +21,23 @@ async function fingerprint(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const proxyBase = process.env.SITES_BACKEND_URL;
+    const proxyToken = process.env.SITES_BYPASS_TOKEN;
+    if (proxyBase && proxyToken) {
+      const upstream = await fetch(`${proxyBase.replace(/\/$/, "")}/api/submit`, {
+        method: "POST",
+        headers: {
+          "Content-Type": request.headers.get("content-type") || "application/json",
+          "OAI-Sites-Authorization": `Bearer ${proxyToken}`,
+          "X-Forwarded-For": request.headers.get("x-forwarded-for") || "vercel-preview",
+        },
+        body: await request.text(),
+      });
+      return new Response(upstream.body, {
+        status: upstream.status,
+        headers: { "Content-Type": upstream.headers.get("content-type") || "application/json", "Cache-Control": "no-store" },
+      });
+    }
     const body = await request.json() as Record<string, unknown>;
     if (body.website) return json({ ok: true });
     const loadedAt = Number(body.loadedAt);
