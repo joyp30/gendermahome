@@ -1,0 +1,1 @@
+CREATE INDEX `submission_limits_lookup_idx` ON `submission_limits` (`fingerprint`,`kind`,`created_at`);
