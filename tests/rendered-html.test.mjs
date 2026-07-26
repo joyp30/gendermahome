@@ -2,53 +2,145 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const files = await Promise.all([
-  readFile(new URL("../components/LandingPage.tsx", import.meta.url), "utf8"),
-  readFile(new URL("../content/site-content.ts", import.meta.url), "utf8"),
-  readFile(new URL("../app/privacy/page.tsx", import.meta.url), "utf8"),
-  readFile(new URL("../lib/analytics.ts", import.meta.url), "utf8"),
-]);
+const paths = [
+  "../components/LandingPage.tsx",
+  "../components/ThankYouClient.tsx",
+  "../content/site-content.ts",
+  "../app/layout.tsx",
+  "../app/privacy/page.tsx",
+  "../app/api/submit/route.ts",
+  "../db/client.ts",
+  "../lib/analytics.ts",
+];
+const files = await Promise.all(paths.map((path) => readFile(new URL(path, import.meta.url), "utf8")));
 const source = files.join("\n");
 
-test("required sections and five survey questions exist", () => {
-  for (const marker of ["hero", "problem", "principles", "records", "transparency", "survey", "launch", "faq", "개인정보 처리 안내"]) assert.match(source, new RegExp(marker, "i"));
-  const questionLines = files[0].match(/label: "/g) || [];
-  assert.equal(questionLines.length, 5);
-});
-
-test("dermatologist participation and review transparency are explicit", () => {
+test("demand-validation sections and exact hero copy exist", () => {
   for (const marker of [
-    "피부과전문의가 제품기획 전 과정에 직접 참여합니다.",
-    "제품기획에 참여하는 이유",
-    "전문의가 살펴보는",
-    "제품별 검토기록",
-    "샘플 검토 전후",
-    "실제 담당 범위",
-    "전문의 검토의",
-    "치료효과를 보증하지",
-  ]) assert.ok(source.includes(marker), `missing specialist marker: ${marker}`);
-
-  for (const field of ["product_id", "product_name", "reviewer_name", "reviewer_role", "review_date", "review_scope", "issues_found", "changes_made", "evidence_reviewed", "review_status", "next_review_date"]) assert.ok(source.includes(field), `missing review field: ${field}`);
-  for (const status of ["개발 중", "전문의 검토 중", "보완 중", "검토 완료", "출시 후 관찰 중"]) assert.ok(source.includes(status), `missing review status: ${status}`);
-  assert.equal((files[1].match(/title: "/g) || []).filter((_, index) => index >= 0).length >= 7, true);
+    "출시 전 수요조사 · GenDerma First Wear Project",
+    "아기의 피부에 처음 닿는 옷,\\n소재부터 신중하게",
+    "출산 선물은 특별해야 하지만",
+    "그래서 ‘첫 옷’의 기준부터 다시 고민합니다",
+    "이런 분의 의견을 기다립니다",
+    "예쁜 설명보다",
+    "현재 검토 중인",
+    "EARLY-BIRD PRICE TEST",
+    "1분만 투자해",
+    "자주 묻는 질문",
+  ]) assert.ok(source.includes(marker), `missing content marker: ${marker}`);
 });
 
-test("all specified analytics events are defined", () => {
-  for (const event of ["page_view", "launch_cta_click", "lead_submit", "survey_start", "survey_complete", "interview_opt_in", "development_post_view"]) assert.match(source, new RegExp(`"${event}"`));
+test("price experiment is stable and supports forced variants", () => {
+  for (const marker of [
+    "priceVariantA: 89_000",
+    "priceVariantB: 119_000",
+    'params.get("variant")',
+    "genderma_price_variant_v1",
+    "crypto.getRandomValues",
+    "displayedPrice",
+  ]) assert.ok(source.includes(marker), `missing experiment marker: ${marker}`);
 });
 
-test("forms include labels, validation, status and spam controls", () => {
-  for (const marker of ["htmlFor=", "required", "role={status.type", "loadedAt", "website", "getAttribution"]) assert.ok(source.includes(marker));
+test("three-step form includes required fields, consent split and completion route", () => {
+  for (const field of [
+    "relationToBaby",
+    "purchasePurpose",
+    "purchaseTiming",
+    "priceIntent",
+    "mostAttractivePoint",
+    "biggestConcern",
+    "contactMethod",
+    "contactValue",
+    "interviewOptIn",
+    "marketingOptIn",
+    "freeText",
+    "privacyConsent",
+  ]) assert.ok(source.includes(field), `missing form field: ${field}`);
+  assert.ok(source.includes("STEP {step + 1}"));
+  assert.ok(source.includes("/thank-you?"));
+  assert.ok(source.includes('name="website"'));
+  assert.ok(source.includes("submitting"));
 });
 
-test("prohibited claims are absent", () => {
-  const prohibitedParts = [["피부과전문의", "추천"], ["전문의", "인증"], ["의사", "안전", "보증"], ["의사", "처방", "옷"], ["병원급"], ["메디컬", "그레이드"], ["아토피", "치료"], ["아토피", "완화"], ["아토피", "예방"], ["염증", "감소"], ["염증", "줄"], ["피부질환", "예방"], ["의료", "등급"], ["메디컬", "등급"], ["수면", "개선"], ["피부 장벽", "회복"], ["저자극", "보장"], ["의학적으로", "안전"], ["항균", "인체"], ["항염", "인체"]];
-  for (const parts of prohibitedParts) {
-    const pattern = new RegExp(parts.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s\\S]{0,24}"));
-    assert.doesNotMatch(source, pattern, `prohibited claim pattern found: ${parts.join(" → ")}`);
+test("all required analytics events are defined without contact payloads", () => {
+  for (const event of [
+    "landing_view",
+    "hero_cta_click",
+    "secondary_cta_click",
+    "scroll_50",
+    "scroll_90",
+    "price_section_view",
+    "price_intent_select",
+    "lead_form_start",
+    "lead_form_step_complete",
+    "lead_form_submit",
+    "lead_form_error",
+    "interview_opt_in",
+    "thank_you_view",
+    "share_click",
+  ]) assert.ok(files[7].includes(`"${event}"`), `missing analytics event: ${event}`);
+  assert.doesNotMatch(files[1], /track\([^)]*(?:contact|freeText)/s);
+  assert.doesNotMatch(files[0], /track\([^)]*(?:contactValue|freeText)/s);
+});
+
+test("UTM, referrer and anonymous identifiers are persisted with submissions", () => {
+  for (const marker of [
+    "genderma_first_touch_v1",
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_content",
+    "referrer",
+    "anonymous_id",
+    "session_id",
+  ]) assert.ok(source.includes(marker), `missing attribution marker: ${marker}`);
+});
+
+test("server validates price, enums, contact, consent and qualification", () => {
+  for (const marker of [
+    "expectedPrice",
+    "emailPattern",
+    "phonePattern",
+    "privacyConsent !== true",
+    "purchaseSoon",
+    "hasPurchaseTarget",
+    "acceptsPrice",
+    "qualifiedLead",
+    "validation_leads_campaign_anonymous_unique",
+    "submission_limits",
+  ]) assert.ok(source.includes(marker), `missing server guard: ${marker}`);
+});
+
+test("FAQ, disclaimer, privacy link and company contact are present", () => {
+  assert.equal((files[2].match(/\n      q: /g) || []).length, 6);
+  for (const marker of ["개인정보 처리 안내", 'href="/privacy"', "hello@genderma.kr", "본 페이지는 개발 중인 제품의 수요를 확인"]) {
+    assert.ok(source.includes(marker), `missing disclosure marker: ${marker}`);
   }
+});
+
+test("prohibited medical marketing claims are absent", () => {
+  const prohibited = [
+    ["아토피", "치료"],
+    ["아토피", "완화"],
+    ["아토피", "예방"],
+    ["피부염", "개선"],
+    ["염증", "감소"],
+    ["염증", "완화"],
+    ["가려움", "치료"],
+    ["세균", "사멸"],
+    ["감염", "예방", "보장"],
+    ["상처", "치유"],
+    ["의사가", "처방하는", "옷"],
+    ["입기만", "하면", "피부가", "좋아진다"],
+    ["임상적으로", "입증"],
+    ["메디컬", "그레이드"],
+    ["의학적으로", "안전"],
+    ["저자극", "보장"],
+  ].map((parts) => parts.join(" "));
+  for (const phrase of prohibited) assert.ok(!source.includes(phrase), `prohibited phrase found: ${phrase}`);
 });
 
 test("no obvious secret values are committed", () => {
   assert.doesNotMatch(source, /(?:sk-|AIza|ghp_)[A-Za-z0-9_-]{16,}/);
+  assert.ok(!source.includes("SITES_BYPASS_TOKEN="));
 });

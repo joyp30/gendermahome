@@ -15,6 +15,13 @@
       "when": 1783952609884,
       "tag": "0001_lazy_wendell_vaughn",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1785074539757,
+      "tag": "0002_nosy_the_phantom",
+      "breakpoints": true
     }
   ]
 }
