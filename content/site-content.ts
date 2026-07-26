@@ -2,7 +2,7 @@ export const siteContent = {
   brandName: "젠더마",
   brandNameEnglish: "GenDerma",
   campaignName: "validation_01",
-  landingBaseUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://gendermahome-preview.vercel.app",
+  landingBaseUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://genderma.co.kr",
   priceVariantA: 89_000,
   priceVariantB: 119_000,
   privacyRetentionPeriod: "수요검증 종료 후 1년",
