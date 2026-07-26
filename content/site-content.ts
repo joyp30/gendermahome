@@ -142,6 +142,7 @@ export const siteContent = {
   company: {
     name: "젠더마(GenDerma)",
     representative: "박세영",
+    businessRegistrationNumber: "614-81-08057",
     address: "청주시 상당구 중고개로 137 5층",
     email: "genderma@naver.com",
   },

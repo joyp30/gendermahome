@@ -643,7 +643,12 @@ export function LandingPage() {
             </div>
             <div className="footer-meta">
               <strong>{c.company.name}</strong>
-              <p>대표자: {c.company.representative}<br />사업장: {c.company.address}<br />문의: <a href={`mailto:${c.company.email}`}>{c.company.email}</a></p>
+              <p>
+                대표자: {c.company.representative}<br />
+                사업자등록번호: {c.company.businessRegistrationNumber}<br />
+                사업장: {c.company.address}<br />
+                문의: <a href={`mailto:${c.company.email}`}>{c.company.email}</a>
+              </p>
             </div>
           </div>
           <div className="footer-links">

@@ -113,7 +113,7 @@ test("server validates price, enums, contact, consent and qualification", () => 
 
 test("FAQ, disclaimer, privacy link and company contact are present", () => {
   assert.equal((files[2].match(/\n      q: /g) || []).length, 6);
-  for (const marker of ["개인정보 처리 안내", 'href="/privacy"', "genderma@naver.com", "본 페이지는 개발 중인 제품의 수요를 확인"]) {
+  for (const marker of ["개인정보 처리 안내", 'href="/privacy"', "614-81-08057", "genderma@naver.com", "본 페이지는 개발 중인 제품의 수요를 확인"]) {
     assert.ok(source.includes(marker), `missing disclosure marker: ${marker}`);
   }
 });
