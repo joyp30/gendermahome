@@ -141,9 +141,9 @@ export const siteContent = {
     "본 페이지는 개발 중인 제품의 수요를 확인하기 위한 사전 안내 페이지입니다. 이미지, 구성, 소재, 가격 및 출시 일정은 개발 과정에서 변경될 수 있습니다. 본 제품은 질환의 진단·치료·예방을 목적으로 안내되는 제품이 아닙니다.",
   company: {
     name: "젠더마(GenDerma)",
-    representative: "대표자명 확정 후 기재",
-    address: "사업장 주소 확정 후 기재",
-    email: "hello@genderma.kr",
+    representative: "박세영",
+    address: "청주시 상당구 중고개로 137 5층",
+    email: "genderma@naver.com",
   },
 } as const;
 
